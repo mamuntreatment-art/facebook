@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook - Multi-Page Functional Application</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        /* Base Reset & Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Segoe UI, Arial, sans-serif;
+        }
+
+/* IMAGE MESSAGE */
+
+.chat-image{
+    max-width:240px;
+    border-radius:16px;
+    margin-top:5px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.chat-image:hover{
+    transform:scale(1.02);
+}
+
+/* EMOJI PICKER */
+
+.emoji-picker{
+    position:absolute;
+    bottom:75px;
+    background:var(--bg-white);
+    border:1px solid var(--border-color);
+    border-radius:16px;
+    padding:10px;
+    display:none;
+    gap:8px;
+    flex-wrap:wrap;
+    width:220px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.emoji-picker span{
+    font-size:24px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.emoji-picker span:hover{
+    transform:scale(1.2);
+}
+
+/* MESSAGE TIME */
+
+.msg-time{
+    font-size:11px;
+    opacity:0.7;
+    margin-top:4px;
+    display:block;
+}
+
+.messenger-input-area{
+    position:relative;
+}
+
+        :root {
+            --bg-main: #f0f2f5;
+            --bg-white: #ffffff;
+            --fb-blue: #1877f2;
+            --fb-blue-hover: #166fe5;
+            --fb-green: #42b72a;
+            --text-dark: #1c1e21;
+            --text-gray: #606770;
+            --border-color: #dddfe2;
+            --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #18191a;
+            --bg-white: #242526;
+            --text-dark: #e4e6eb;
+            --text-gray: #b0b3b8;
+            --border-color: #3e4042;
+            --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            transition: background 0.2s ease;
+        }
+
+        /* LOGIN PAGE */
+        #login-page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            display: flex;
+            max-width: 980px;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .login-brand h1 { color: var(--fb-blue); font-size: 4rem; font-weight: bold; letter-spacing: -2px; }
+        .login-brand h2 { font-size: 1.75rem; font-weight: normal; line-height: 2.3rem; }
+
+        .login-box {
+            width: 100%;
+            max-width: 396px;
+            background: var(--bg-white);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .login-box input {
+            width: 100%;
+            height: 52px;
+            padding: 14px 16px;
+            font-size: 17px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            outline: none;
+            background: var(--bg-white);
+            color: var(--text-dark);
+        }
+
+        .btn-login { width: 100%; background: var(--fb-blue); color: white; border: none; border-radius: 6px; font-size: 20px; font-weight: bold; line-height: 48px; cursor: pointer; }
+        .divider { border-bottom: 1px solid var(--border-color); margin: 20px 0; }
+
+        /* MAIN APP */
+        #home-page { display: none; }
+
+        /* Navbar */
+        .navbar {
+            background: var(--bg-white);
+            height: 56px;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left h2 { color: var(--fb-blue); font-size: 26px; font-weight: bold; cursor: pointer; }
+
+        .nav-center { display: flex; gap: 40px; }
+        .nav-center i { font-size: 24px; color: var(--text-gray); cursor: pointer; padding: 12px 24px; border-radius: 8px; }
+        .nav-center i.active { color: var(--fb-blue); border-bottom: 3px solid var(--fb-blue); border-radius: 0; }
+        .nav-center i:hover:not(.active) { background: var(--bg-main); }
+
+        .nav-right { display: flex; align-items: center; gap: 12px; position: relative; }
+        .icon-btn { background: #e4e6eb; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: #050505; }
+        [data-theme="dark"] .icon-btn { background: #3a3b3c; color: white; }
+
+        /* Profile Dropdown Menu */
+        .profile-menu {
+            display: none;
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--bg-white);
+            width: 250px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            z-index: 200;
+        }
+
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+        .menu-item:hover { background: var(--bg-main); }
+
+        /* Layout Architecture */
+        .main-body { display: flex; justify-content: center; padding: 20px 10px; gap: 30px; }
+        .sidebar { width: 280px; display: flex; flex-direction: column; gap: 8px; }
+        @media (max-width: 1100px) { .sidebar { display: none; } }
+
+        /* Views (Sub-pages) Wrapper */
+        .feed-section { max-width: 590px; width: 100%; }
+        .app-view { display: none; width: 100%; max-width: 800px; margin: 0 auto; padding: 20px 10px; }
+        .app-view.active-view { display: block; }
+
+        /* Generic Separate Page Elements */
+        .page-card { background: var(--bg-white); padding: 20px; border-radius: 8px; box-shadow: var(--card-shadow); margin-bottom: 20px; }
+        .page-header-title { font-size: 24px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .btn-back { background: var(--fb-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px; }
+
+        /* News Feed Unique Elements */
+        .stories-container { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; }
+        .story-card { width: 110px; height: 180px; border-radius: 10px; background-size: cover; background-position: center; position: relative; cursor: pointer; flex-shrink: 0; }
+        .story-card span { position: absolute; bottom: 8px; left: 8px; color: white; font-size: 13px; font-weight: 500; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); }
+
+        .create-post { background: var(--bg-white); border-radius: 8px; padding: 16px; box-shadow: var(--card-shadow); margin-bottom: 16px; }
+        .post-top { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(45deg, #1877f2, #0056b3); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; user-select: none; }
+        .create-post input { flex: 1; height: 40px; border-radius: 20px; border: none; background: var(--bg-main); padding: 0 16px; outline: none; color: var(--text-dark); font-size: 15px; }
+        .post-options input { height: 35px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border-color); padding: 5px; width: 100%; background: var(--bg-white); color: var(--text-dark); }
+        .post-bottom { border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .post-btn { width: 100%; background: var(--fb-blue); color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        /* Feed Post Styling */
+        .feed-post { background: var(--bg-white); border-radius: 8px; padding: 16px; box-shadow: var(--card-shadow); margin-bottom: 16px; position: relative; }
+        .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .post-header-left { display: flex; align-items: center; gap: 10px; }
+        .post-info h4 { font-size: 15px; font-weight: 600; }
+        .post-info span { font-size: 12px; color: var(--text-gray); }
+        .btn-delete-post { background: none; border: none; color: var(--text-gray); cursor: pointer; font-size: 16px; }
+        .btn-delete-post:hover { color: red; }
+        
+        .post-content { font-size: 15px; margin-bottom: 12px; line-height: 1.4; }
+        .post-img { width: calc(100% + 32px); margin-left: -16px; max-height: 400px; object-fit: cover; margin-bottom: 12px; display: none; }
+        
+        .post-stats { display: flex; justify-content: space-between; color: var(--text-gray); font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        .post-actions { display: flex; padding: 4px 0; border-bottom: 1px solid var(--border-color); }
+        .action-btn { flex: 1; text-align: center; padding: 8px; color: var(--text-gray); cursor: pointer; border-radius: 4px; font-weight: 600; font-size: 14px; user-select: none; }
+        .action-btn:hover { background: var(--bg-main); }
+        .action-btn.liked { color: var(--fb-blue); }
+
+        .comment-section { margin-top: 12px; }
+        .comment-input-box { display: flex; gap: 8px; margin-bottom: 12px; }
+        .comment-input-box input { flex: 1; border-radius: 18px; border: none; background: var(--bg-main); padding: 8px 12px; outline: none; color: var(--text-dark); }
+        .comment-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+        .comment-item { display: flex; gap: 8px; align-items: flex-start; }
+        .comment-text-box { background: var(--bg-main); padding: 8px 12px; border-radius: 18px; max-width: 85%; }
+        .comment-text-box h5 { font-size: 13px; font-weight: bold; margin-bottom: 2px; }
+        .comment-text-box p { font-size: 14px; word-break: break-word; }
+
+        /* Profile View Extras */
+        .profile-cover { height: 200px; background: linear-gradient(to right, #00c6ff, #0072ff); border-radius: 8px; position: relative; margin-bottom: 60px; }
+        .profile-avatar-large { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--bg-white); background: #1877f2; color: white; font-size: 48px; font-weight: bold; display: flex; align-items: center; justify-content: center; position: absolute; bottom: -50px; left: 20px; }
+
+        /* Grid Items for Friends/Marketplace */
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+        .grid-card { background: var(--bg-main); border-radius: 8px; padding: 15px; text-align: center; box-shadow: var(--card-shadow); }
+        .grid-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
+
+        /* Messenger Chat Box Layout */
+        .chat-container { display: flex; height: 350px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+        .chat-sidebar { width: 30%; border-right: 1px solid var(--border-color); padding: 10px; overflow-y: auto; }
+        .chat-main { width: 70%; display: flex; flex-direction: column; padding: 10px; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .msg-bubble { padding: 8px 12px; border-radius: 15px; max-width: 70%; font-size: 14px; }
+        .msg-inbound { background: var(--bg-main); align-self: flex-start; }
+        .msg-outbound { background: var(--fb-blue); color: white; align-self: flex-end; }
+
+        @media (max-width: 900px) {
+            .login-wrapper { flex-direction: column; text-align: center; gap: 20px; }
+            .nav-center { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+       ১. লগইন পেজ সেকশন
+    ================================================= -->
+    <div id="login-page">
+        <div class="login-container">
+            <div class="login-wrapper">
+                <div class="login-brand">
+                    <h1>facebook</h1>
+                    <h2>Connect with friends and the world around you on Facebook.</h2>
+                </div>
+                <div class="login-box">
+                    <form id="loginForm">
+                        <input type="text" id="email" placeholder="Email or phone number" required>
+                        <input type="password" id="password" placeholder="Password" required>
+                        <button type="submit" class="btn-login">Log In</button>
+                    </form>
+                    <div class="divider"></div>
+                    <button class="btn-login" style="background: var(--fb-green);" onclick="alert('Demo Access:\nEmail: admin@gmail.com\nPass: 123456')">Get Admin Credentials</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================
+       ২. মেইন অ্যাপ লেআউট (ভিউ কন্টেইনার)
+    ================================================= -->
+    <div id="home-page">
+        <!-- গ্লোবাল নেভিগেশন বার -->
+        <nav class="navbar">
+            <div class="nav-left" onclick="navigateTo('newsfeed-view')">
+                <h2>facebook</h2>
+            </div>
+            <div class="nav-center">
+                <i class="fa-solid fa-house active" id="nav-newsfeed" onclick="navigateTo('newsfeed-view')"></i>
+                <i class="fa-solid fa-user-group" id="nav-friends" onclick="navigateTo('friends-view')"></i>
+                <i class="fa-solid fa-tv" id="nav-watch" onclick="navigateTo('watch-view')"></i>
+                <i class="fa-solid fa-store" id="nav-marketplace" onclick="navigateTo('marketplace-view')"></i>
+            </div>
+            <div class="nav-right">
+                <div class="icon-btn" onclick="navigateTo('messenger-view')"><i class="fa-brands fa-facebook-messenger"></i></div>
+                <div class="icon-btn" onclick="navigateTo('settings-view')"><i class="fa-solid fa-gear"></i></div>
+                <div class="avatar" style="cursor: pointer;" onclick="toggleProfileMenu()">A</div>
+                
+                <div class="profile-menu" id="profileMenu">
+                    <div class="menu-item" onclick="navigateTo('profile-view')"><i class="fa-solid fa-user"></i> My Profile</div>
+                    <div class="menu-item" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i> Dark Mode</div>
+                    <div class="menu-item" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Log Out</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- পেজ ১: হোম / নিউজ ফিড ভিউ -->
+        <div id="newsfeed-view" class="app-view">
+            <div class="main-body">
+                <!-- লেফট সাইডবার লিংকিং মেনু -->
+                <div class="sidebar">
+                    <div class="menu-item" onclick="navigateTo('profile-view')"><div class="avatar" style="width:30px; height:30px; font-size:14px;">A</div> Admin Profile</div>
+                    <div class="menu-item" onclick="navigateTo('friends-view')"><i class="fa-solid fa-user-group" style="color: #1877f2;"></i> Friends List</div>
+                    <div class="menu-item" onclick="navigateTo('watch-view')"><i class="fa-solid fa-tv" style="color: #1877f2;"></i> Watch Videos</div>
+                    <div class="menu-item" onclick="navigateTo('marketplace-view')"><i class="fa-solid fa-store" style="color: #f02849;"></i> Marketplace</div>
+                    <div class="menu-item" onclick="navigateTo('settings-view')"><i class="fa-solid fa-gear" style="color: #606770;"></i> Settings</div>
+                </div>
+
+                <!-- ফিড কনটেন্ট -->
+                <div class="feed-section">
+                    <div class="stories-container">
+                        <div class="story-card" style="background-image: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url('https://picsum.photos/110/180?random=20');"><span>Create Story</span></div>
+                        <div class="story-card" style="background-image: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url('https://picsum.photos/110/180?random=21');"><span>Elon Musk</span></div>
+                        <div class="story-card" style="background-image: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url('https://picsum.photos/110/180?random=22');"><span>Mark Z.</span></div>
+                    </div>
+
+                    <div class="create-post">
+                        <div class="post-top">
+                            <div class="avatar">A</div>
+                            <input type="text" id="postInput" placeholder="What's on your mind, Admin?">
+                        </div>
+                        <div class="post-options">
+                            <input type="text" id="postImageInput" placeholder="Optional: Image URL (https://...)">
+                        </div>
+                        <div class="post-bottom"><button class="post-btn" onclick="createNewPost()">Post</button></div>
+                    </div>
+                    <div id="news-feed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- পেজ ২: প্রোফাইল ভিউ (Profile View) -->
+        <div id="profile-view" class="app-view">
+            <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to News Feed</button>
+            <div class="page-card">
+                <div class="profile-cover">
+                    <div class="profile-avatar-large">A</div>
+                </div>
+                <h2>Admin Profile</h2>
+                <p style="color: var(--text-gray);">Software Engineer & System Designer</p>
+                <div class="divider"></div>
+                <h4>About Info</h4>
+                <p style="margin-top:5px; font-size:14px;">Lives in Dhaka, Bangladesh · Followed by 12,450 people</p>
+            </div>
+        </div>
+
+        <!-- পেজ ৩: ফ্রেন্ডস লিস্ট ভিউ (Friends View) -->
+        <div id="friends-view" class="app-view">
+            <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to Home</button>
+            <div class="page-card">
+                <div class="page-header-title"><i class="fa-solid fa-user-group" style="color:#1877f2;"></i> Friends (All Category)</div>
+                <div class="grid-layout">
+                    <div class="grid-card"><strong>Siam Ahmed</strong><p style="font-size:12px; color:var(--text-gray);">Mutual Friend</p></div>
+                    <div class="grid-card"><strong>Tamim Iqbal</strong><p style="font-size:12px; color:var(--text-gray);">10 Mutual Friends</p></div>
+                    <div class="grid-card"><strong>Karim Khan</strong><p style="font-size:12px; color:var(--text-gray);">Follower</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- পেজ ৪: ওয়াচ/ভিডিও ভিউ (Watch/Video View) -->
+        <div id="watch-view" class="app-view">
+            <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to Home</button>
+            <div class="page-card">
+                <div class="page-header-title"><i class="fa-solid fa-tv" style="color:#1877f2;"></i> Watch / Video Streaming Feed</div>
+                <div class="feed-post">
+                    <div class="post-header"><h4>Tech Reviews Live</h4><span>Sponsored · World</span></div>
+                    <div class="post-content">গ্যাজেট অ্যান্ড ফিউচারিস্টিক টেকনোলজি লাইভ এক্সপ্লোরেশন ভিডিও সেশন।</div>
+                    <img src="https://picsum.photos/600/350?random=40" style="width:100%; display:block;" alt="Video Post">
+                </div>
+            </div>
+        </div>
+
+        <!-- পেজ ৫: মার্কেটপ্লেস ভিউ (Marketplace View) -->
+        <div id="marketplace-view" class="app-view">
+            <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to Home</button>
+            <div class="page-card">
+                <div class="page-header-title"><i class="fa-solid fa-store" style="color:#f02849;"></i> Marketplace - Items Near You</div>
+                <div class="grid-layout">
+                    <div class="grid-card"><img src="https://picsum.photos/180/120?random=51" alt="item"><strong>iPhone 14 Pro</strong><p style="color:var(--fb-green); font-weight:bold;">$850</p></div>
+                    <div class="grid-card"><img src="https://picsum.photos/180/120?random=52" alt="item"><strong>Gaming Chair</strong><p style="color:var(--fb-green); font-weight:bold;">$120</p></div>
+                    <div class="grid-card"><img src="https://picsum.photos/180/120?random=53" alt="item"><strong>Sports Bicycle</strong><p style="color:var(--fb-green); font-weight:bold;">$210</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- পেজ ৬: আপগ্রেডেড মেসেঞ্জার চ্যাট ভিউ -->
+<div id="messenger-view" class="app-view">
+    <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to Home</button>
+
+    <div class="page-card messenger-page">
+
+        <div class="page-header-title">
+            <i class="fa-brands fa-facebook-messenger" style="color:#a426f0;"></i>
+            Messenger Inbox
+        </div>
+
+        <div class="messenger-layout">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="messenger-sidebar">
+
+                <div class="messenger-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search Messenger">
+                </div>
+
+                <div class="chat-user active-chat"
+                     onclick="switchChat('Elon Musk','E')">
+                    <div class="chat-avatar">
+                        E
+                        <span class="online-dot"></span>
+                    </div>
+
+                    <div class="chat-user-info">
+                        <h4>Elon Musk</h4>
+                        <p>Active now</p>
+                    </div>
+                </div>
+
+                <div class="chat-user"
+                     onclick="switchChat('Mark Zuckerberg','M')">
+                    <div class="chat-avatar">
+                        M
+                        <span class="online-dot"></span>
+                    </div>
+
+                    <div class="chat-user-info">
+                        <h4>Mark Zuckerberg</h4>
+                        <p>2 min ago</p>
+                    </div>
+                </div>
+
+                <div class="chat-user"
+                     onclick="switchChat('Sundar Pichai','S')">
+                    <div class="chat-avatar">
+                        S
+                    </div>
+
+                    <div class="chat-user-info">
+                        <h4>Sundar Pichai</h4>
+                        <p>Offline</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT CHAT AREA -->
+            <div class="messenger-chat-area">
+
+                <!-- TOP -->
+                <div class="messenger-topbar">
+                    <div class="top-user">
+                        <div class="chat-avatar large-avatar" id="chatAvatar">
+                            E
+                        </div>
+
+                        <div>
+                            <h3 id="chatUserName">Elon Musk</h3>
+                            <span class="chat-status">Active now</span>
+                        </div>
+                    </div>
+
+                    <div class="top-icons">
+                        <i class="fa-solid fa-phone"></i>
+                        <i class="fa-solid fa-video"></i>
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                </div>
+
+                <!-- CHAT BODY -->
+                <div class="messenger-messages" id="messengerMessages">
+
+                    <div class="message incoming">
+                        হ্যালো এডমিন 👋 আপনার ডিজাইন অসাধারণ হয়েছে!
+                    </div>
+
+                    <div class="message outgoing">
+                        ধন্যবাদ 🚀 আরও নতুন ফিচার যুক্ত করছি।
+                    </div>
+
+                </div>
+
+                <!-- INPUT -->
+               <div class="messenger-input-area">
+
+    <!-- IMAGE UPLOAD -->
+    <label class="msg-icon-btn" for="imageUpload">
+        <i class="fa-solid fa-image"></i>
+    </label>
+
+    <input type="file"
+           id="imageUpload"
+           accept="image/*"
+           hidden
+           onchange="sendImage(event)">
+
+    <!-- EMOJI BUTTON -->
+    <button class="msg-icon-btn"
+            onclick="toggleEmojiPicker()">
+        <i class="fa-regular fa-face-smile"></i>
+    </button>
+
+    <!-- EMOJI PICKER -->
+    <div class="emoji-picker" id="emojiPicker">
+        <span onclick="addEmoji('😀')">😀</span>
+        <span onclick="addEmoji('😂')">😂</span>
+        <span onclick="addEmoji('😍')">😍</span>
+        <span onclick="addEmoji('😎')">😎</span>
+        <span onclick="addEmoji('🔥')">🔥</span>
+        <span onclick="addEmoji('❤️')">❤️</span>
+        <span onclick="addEmoji('👍')">👍</span>
+        <span onclick="addEmoji('🎉')">🎉</span>
+        <span onclick="addEmoji('🚀')">🚀</span>
+    </div>
+
+    <!-- MESSAGE INPUT -->
+    <input type="text"
+           id="messageInput"
+           placeholder="Type a message..."
+           onkeypress="handleMessage(event)">
+
+    <!-- SEND BUTTON -->
+    <button class="send-btn"
+            onclick="sendMessage()">
+        <i class="fa-solid fa-paper-plane"></i>
+    </button>
+
+</div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+
+/* =========================
+   MESSENGER MODERN UI
+========================= */
+
+.messenger-page{
+    padding:0;
+    overflow:hidden;
+}
+
+.messenger-layout{
+    display:flex;
+    height:78vh;
+    background:var(--bg-white);
+    border-radius:12px;
+    overflow:hidden;
+}
+
+/* SIDEBAR */
+
+.messenger-sidebar{
+    width:320px;
+    border-right:1px solid var(--border-color);
+    background:var(--bg-white);
+    display:flex;
+    flex-direction:column;
+}
+
+.messenger-search{
+    padding:15px;
+    position:relative;
+    border-bottom:1px solid var(--border-color);
+}
+
+.messenger-search i{
+    position:absolute;
+    left:28px;
+    top:28px;
+    color:var(--text-gray);
+    font-size:14px;
+}
+
+.messenger-search input{
+    width:100%;
+    padding:12px 15px 12px 40px;
+    border:none;
+    border-radius:30px;
+    background:var(--bg-main);
+    color:var(--text-dark);
+    outline:none;
+}
+
+.chat-user{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.chat-user:hover{
+    background:var(--bg-main);
+}
+
+.active-chat{
+    background:rgba(24,119,242,0.12);
+}
+
+.chat-avatar{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#1877f2,#7b61ff);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    position:relative;
+    flex-shrink:0;
+}
+
+.online-dot{
+    width:12px;
+    height:12px;
+    background:#31d158;
+    border-radius:50%;
+    position:absolute;
+    bottom:2px;
+    right:2px;
+    border:2px solid white;
+}
+
+.chat-user-info h4{
+    font-size:15px;
+    margin-bottom:3px;
+}
+
+.chat-user-info p{
+    color:var(--text-gray);
+    font-size:13px;
+}
+
+/* CHAT AREA */
+
+.messenger-chat-area{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg-main);
+}
+
+/* TOPBAR */
+
+.messenger-topbar{
+    height:75px;
+    background:var(--bg-white);
+    border-bottom:1px solid var(--border-color);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+}
+
+.top-user{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.large-avatar{
+    width:46px;
+    height:46px;
+}
+
+.chat-status{
+    font-size:13px;
+    color:#31d158;
+}
+
+.top-icons{
+    display:flex;
+    gap:18px;
+    color:var(--fb-blue);
+    font-size:18px;
+}
+
+.top-icons i{
+    cursor:pointer;
+}
+
+/* MESSAGES */
+
+.messenger-messages{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message{
+    max-width:70%;
+    padding:12px 16px;
+    border-radius:20px;
+    font-size:14px;
+    line-height:1.5;
+    animation:fadeIn .2s ease;
+}
+
+.incoming{
+    background:var(--bg-white);
+    color:var(--text-dark);
+    align-self:flex-start;
+    border-bottom-left-radius:5px;
+}
+
+.outgoing{
+    background:linear-gradient(135deg,#1877f2,#7b61ff);
+    color:white;
+    align-self:flex-end;
+    border-bottom-right-radius:5px;
+}
+
+/* INPUT AREA */
+
+.messenger-input-area{
+    background:var(--bg-white);
+    padding:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-top:1px solid var(--border-color);
+}
+
+.msg-icon-btn{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:50%;
+    background:var(--bg-main);
+    color:var(--fb-blue);
+    cursor:pointer;
+    font-size:16px;
+}
+
+.messenger-input-area input{
+    flex:1;
+    border:none;
+    background:var(--bg-main);
+    padding:12px 16px;
+    border-radius:25px;
+    outline:none;
+    color:var(--text-dark);
+}
+
+.send-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:50%;
+    background:linear-gradient(135deg,#1877f2,#7b61ff);
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+    .messenger-sidebar{
+        width:100px;
+    }
+
+    .chat-user-info,
+    .messenger-search{
+        display:none;
+    }
+
+    .chat-user{
+        justify-content:center;
+    }
+
+    .message{
+        max-width:90%;
+    }
+
+}
+
+
+/* IMAGE MESSAGE */
+
+.chat-image{
+    max-width:240px;
+    border-radius:16px;
+    margin-top:5px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.chat-image:hover{
+    transform:scale(1.02);
+}
+
+/* EMOJI PICKER */
+
+.emoji-picker{
+    position:absolute;
+    bottom:75px;
+    background:var(--bg-white);
+    border:1px solid var(--border-color);
+    border-radius:16px;
+    padding:10px;
+    display:none;
+    gap:8px;
+    flex-wrap:wrap;
+    width:220px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.emoji-picker span{
+    font-size:24px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.emoji-picker span:hover{
+    transform:scale(1.2);
+}
+
+/* MESSAGE TIME */
+
+.msg-time{
+    font-size:11px;
+    opacity:0.7;
+    margin-top:4px;
+    display:block;
+}
+
+
+</style>
+
+<script>
+
+/* =========================
+   MESSENGER FUNCTIONS
+========================= */
+
+function sendMessage(){
+
+    const input = document.getElementById("messageInput");
+    const msg = input.value.trim();
+
+    if(msg === "") return;
+
+    const container = document.getElementById("messengerMessages");
+
+    container.innerHTML += `
+        <div class="message outgoing">
+            ${msg}
+        </div>
+    `;
+
+    input.value = "";
+
+    container.scrollTop = container.scrollHeight;
+
+    /* AUTO REPLY DEMO */
+
+    setTimeout(()=>{
+
+        container.innerHTML += `
+            <div class="message incoming">
+                👍 Message received successfully!
+            </div>
+        `;
+
+        container.scrollTop = container.scrollHeight;
+
+    },1000);
+
+}
+
+function handleMessage(e){
+    if(e.key === "Enter"){
+        sendMessage();
+    }
+}
+
+function switchChat(name,avatar){
+
+    document.getElementById("chatUserName").innerText = name;
+    document.getElementById("chatAvatar").innerText = avatar;
+
+    const users = document.querySelectorAll(".chat-user");
+
+    users.forEach(user=>{
+        user.classList.remove("active-chat");
+    });
+
+    event.currentTarget.classList.add("active-chat");
+
+    const container = document.getElementById("messengerMessages");
+
+    container.innerHTML = `
+        <div class="message incoming">
+            Hello Admin 👋 Welcome to ${name}'s inbox.
+        </div>
+    `;
+
+}
+
+</script>
+
+<script>
+
+/* =========================
+   EMOJI PICKER SYSTEM
+========================= */
+
+function toggleEmojiPicker(){
+
+    const picker = document.getElementById("emojiPicker");
+
+    if(picker.style.display === "flex"){
+        picker.style.display = "none";
+    }else{
+        picker.style.display = "flex";
+    }
+
+}
+
+function addEmoji(emoji){
+
+    const input = document.getElementById("messageInput");
+
+    input.value += emoji;
+
+    input.focus();
+
+}
+
+/* =========================
+   IMAGE MESSAGE SYSTEM
+========================= */
+
+function sendImage(event){
+
+    const file = event.target.files[0];
+
+    if(!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+
+        const container =
+            document.getElementById("messengerMessages");
+
+        const currentTime = new Date().toLocaleTimeString([],{
+            hour:'2-digit',
+            minute:'2-digit'
+        });
+
+        container.innerHTML += `
+            <div class="message outgoing">
+                <img src="${e.target.result}"
+                     class="chat-image">
+                <span class="msg-time">
+                    ${currentTime}
+                </span>
+            </div>
+        `;
+
+        container.scrollTop =
+            container.scrollHeight;
+
+        /* AUTO REPLY DEMO */
+
+        setTimeout(()=>{
+
+            container.innerHTML += `
+                <div class="message incoming">
+                    সুন্দর ছবি 🔥
+                    <span class="msg-time">
+                        ${currentTime}
+                    </span>
+                </div>
+            `;
+
+            container.scrollTop =
+                container.scrollHeight;
+
+        },1000);
+
+    };
+
+    reader.readAsDataURL(file);
+
+}
+
+/* =========================
+   UPDATED SEND MESSAGE
+========================= */
+
+function sendMessage(){
+
+    const input =
+        document.getElementById("messageInput");
+
+    const msg = input.value.trim();
+
+    if(msg === "") return;
+
+    const container =
+        document.getElementById("messengerMessages");
+
+    const currentTime = new Date().toLocaleTimeString([],{
+        hour:'2-digit',
+        minute:'2-digit'
+    });
+
+    container.innerHTML += `
+        <div class="message outgoing">
+            ${msg}
+            <span class="msg-time">
+                ${currentTime}
+            </span>
+        </div>
+    `;
+
+    input.value = "";
+
+    document.getElementById("emojiPicker")
+        .style.display = "none";
+
+    container.scrollTop =
+        container.scrollHeight;
+
+    /* AUTO REPLY */
+
+    setTimeout(()=>{
+
+        container.innerHTML += `
+            <div class="message incoming">
+                👍 Message received successfully!
+                <span class="msg-time">
+                    ${currentTime}
+                </span>
+            </div>
+        `;
+
+        container.scrollTop =
+            container.scrollHeight;
+
+    },1000);
+
+}
+
+/* =========================
+   CLOSE EMOJI WHEN CLICK OUTSIDE
+========================= */
+
+document.addEventListener("click",function(e){
+
+    const picker =
+        document.getElementById("emojiPicker");
+
+    const emojiBtn =
+        document.querySelector(".msg-icon-btn");
+
+    if(
+        !picker.contains(e.target) &&
+        !emojiBtn.contains(e.target)
+    ){
+        picker.style.display = "none";
+    }
+
+});
+
+</script>
+
+
+
+        <!-- পেজ ৭: সেটিংস ভিউ (Settings View) -->
+        <div id="settings-view" class="app-view">
+            <button class="btn-back" onclick="navigateTo('newsfeed-view')">← Back to Home</button>
+            <div class="page-card">
+                <div class="page-header-title"><i class="fa-solid fa-gear"></i> Settings & Privacy</div>
+                <div class="menu-item"><i class="fa-solid fa-lock"></i> Privacy Checkup</div>
+                <div class="menu-item"><i class="fa-solid fa-user-shield"></i> Account Security Settings</div>
+                <div class="menu-item" onclick="if(confirm('Clear all stored posts?')){localStorage.clear(); location.reload();}"><i class="fa-solid fa-trash"></i> Reset All Local Database Application Data</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+       ৩. কোর রাউটার ও জাভাস্ক্রিপ্ট ইঞ্জিন
+    ================================================= -->
+    <script>
+        const defaultPosts = [
+            {
+                id: "post_default_1",
+                author: "Meta Support Team",
+                avatar: "M",
+                time: "1 hour ago",
+                content: "এটি একটি আল্ট্রা-ক্লিন সিঙ্গেল পেজ আর্কিটেকচার অ্যাপ্লিকেশন। ওপরে বা পাশে থাকা মেনু লিংকে (যেমন- Friends, Watch, Settings) ক্লিক করলে সম্পূর্ণ আলাদা এবং স্বতন্ত্র ডেডিকেটেড ক্যাটাগরি পেজ লোড হবে!",
+                image: "https://picsum.photos/500/300?random=31",
+                likes: 32,
+                likedByMe: false,
+                comments: [{ name: "User", text: "আলাদা পেজ ওপেন হওয়ার সিস্টেম চমৎকার।" }]
+            }
+        ];
+
+        let posts = JSON.parse(localStorage.getItem('fb_posts')) || defaultPosts;
+
+        window.onload = function() {
+            if(localStorage.getItem('fb_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            if(sessionStorage.getItem('fb_session') === 'active') showHomePage();
+            renderFeed();
+        };
+
+        // ইউনিভার্সাল পেজ চেঞ্জার রাউটার (Page Navigation Router)
+        function navigateTo(viewId) {
+            // ১. সব পেজ বা ভিউ হাইড করা
+            const views = document.querySelectorAll('.app-view');
+            views.forEach(v => v.classList.remove('active-view'));
+
+            // ২. টার্গেটেড ভিউ অ্যাক্টিভ করা
+            document.getElementById(viewId).classList.add('active-view');
+
+            // ৩. অ্যাক্টিভ নেভিগেশনাল আইকন সিঙ্ক করা
+            const navIcons = document.querySelectorAll('.nav-center i');
+            navIcons.forEach(i => i.classList.remove('active'));
+
+            if(viewId === 'newsfeed-view') document.getElementById('nav-newsfeed').classList.add('active');
+            if(viewId === 'friends-view') document.getElementById('nav-friends').classList.add('active');
+            if(viewId === 'watch-view') document.getElementById('nav-watch').classList.add('active');
+            if(viewId === 'marketplace-view') document.getElementById('nav-marketplace').classList.add('active');
+            
+            window.scrollTo(0,0);
+        }
+
+        // লগইন লজিক
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(document.getElementById('email').value === "mamun" && document.getElementById('password').value === "123") {
+                sessionStorage.setItem('fb_session', 'active');
+                showHomePage();
+            } else {
+                alert("ভুল পাসওয়ার্ড! (ইউজার: admin@gmail.com / পাস: 123456)");
+            }
+        });
+
+        function showHomePage() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('home-page').style.display = 'block';
+            navigateTo('newsfeed-view');
+        }
+
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profileMenu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function toggleDarkMode() {
+            const current = document.documentElement.getAttribute('data-theme');
+            if (current === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('fb_theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('fb_theme', 'dark');
+            }
+            toggleProfileMenu();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('fb_session');
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            toggleProfileMenu();
+        }
+
+        // রেন্ডার ফিড মডিউল
+        function renderFeed() {
+            const container = document.getElementById('news-feed');
+            if(!container) return;
+            container.innerHTML = '';
+
+            posts.forEach(post => {
+                let cmts = '';
+                post.comments.forEach(c => {
+                    cmts += `<div class="comment-item"><div class="avatar" style="width:30px;height:30px;font-size:12px;">${c.name[0]}</div><div class="comment-text-box"><h5>${c.name}</h5><p>${c.text}</p></div></div>`;
+                });
+
+                const postHTML = `
+                    <div class="feed-post" id="${post.id}">
+                        <div class="post-header">
+                            <div class="post-header-left">
+                                <div class="avatar" style="${post.avatar!=='A'?'background:#673ab7;':''}">${post.avatar}</div>
+                                <div class="post-info"><h4>${post.author}</h4><span>${post.time}</span></div>
+                            </div>
+                            <button class="btn-delete-post" onclick="deletePost('${post.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <div class="post-content">${post.content}</div>
+                        <img src="${post.image}" class="post-img" style="display:${post.image?'block':'none'};">
+                        <div class="post-stats"><span>${post.likes} Likes</span><span>${post.comments.length} Comments</span></div>
+                        <div class="post-actions">
+                            <div class="action-btn ${post.likedByMe?'liked':''}" onclick="handleLike('${post.id}')"><i class="fa-thumbs-up ${post.likedByMe?'fa-solid':'fa-regular'}"></i> Like</div>
+                            <div class="action-btn" onclick="document.querySelector('#${post.id} input').focus()"><i class="fa-regular fa-comment"></i> Comment</div>
+                        </div>
+                        <div class="comment-section">
+                            <div class="comment-list">${cmts}</div>
+                            <div class="comment-input-box" style="margin-top:10px;"><input type="text" placeholder="Write a comment..." onkeypress="submitComment(event, '${post.id}')"></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', postHTML);
+            });
+        }
+
+        function createNewPost() {
+            const txt = document.getElementById('postInput').value;
+            const img = document.getElementById('postImageInput').value;
+            if(!txt.trim() && !img.trim()) return alert("ফাঁকা পোস্ট করা যাবে না!");
+
+            posts.unshift({ id:"post_"+Date.now(), author:"Admin Profile", avatar:"A", time:"Just now", content:txt, image:img.trim()||null, likes:0, likedByMe:false, comments:[] });
+            document.getElementById('postInput').value = ''; document.getElementById('postImageInput').value = '';
+            localStorage.setItem('fb_posts', JSON.stringify(posts)); renderFeed();
+        }
+
+        function handleLike(id) {
+            const p = posts.find(x => x.id === id);
+            if(p) { p.likedByMe = !p.likedByMe; p.likes += p.likedByMe ? 1 : -1; localStorage.setItem('fb_posts', JSON.stringify(posts)); renderFeed(); }
+        }
+
+        function submitComment(e, id) {
+            if(e.key === 'Enter' && e.target.value.trim() !== "") {
+                const p = posts.find(x => x.id === id);
+                if(p) { p.comments.push({ name:"Admin", text:e.target.value }); e.target.value=''; localStorage.setItem('fb_posts', JSON.stringify(posts)); renderFeed(); }
+            }
+        }
+
+        function deletePost(id) {
+            if(confirm("পোস্টটি মুছে ফেলবেন?")) { posts = posts.filter(x => x.id !== id); localStorage.setItem('fb_posts', JSON.stringify(posts)); renderFeed(); }
+        }
+    </script>
+</body>
+</html>
